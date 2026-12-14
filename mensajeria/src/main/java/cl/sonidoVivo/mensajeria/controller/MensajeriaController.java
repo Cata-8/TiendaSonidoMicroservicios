@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import cl.sonidoVivo.mensajeria.dto.CambioEstado;
+import cl.sonidoVivo.mensajeria.dto.RespuestaMensaje;
 import cl.sonidoVivo.mensajeria.model.Mensajeria;
 import cl.sonidoVivo.mensajeria.service.MensajeriaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,11 +52,11 @@ public class MensajeriaController {
         return service.buscar(id);
     }
 
-    @Operation(summary = "Cambiar el estado: PENDIENTE, LEIDO o RESUELTO (solo ADMIN)")
-    @PutMapping("/{id}/estado")
-    public Mensajeria cambiarEstado(@PathVariable("id") Long id,
-                                    @Valid @RequestBody CambioEstado cambio){
-        return service.cambiarEstado(id, cambio.estado());
+    @Operation(summary = "Responder un mensaje; pasa a LEIDO (solo ADMIN)")
+    @PutMapping("/{id}/respuesta")
+    public Mensajeria responder(@PathVariable("id") Long id,
+                                @Valid @RequestBody RespuestaMensaje cuerpo){
+        return service.responder(id, cuerpo.respuesta());
     }
 
     @Operation(summary = "Eliminar un mensaje (solo ADMIN)")
