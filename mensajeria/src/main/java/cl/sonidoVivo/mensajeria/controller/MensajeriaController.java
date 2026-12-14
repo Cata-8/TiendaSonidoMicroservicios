@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 import cl.sonidoVivo.mensajeria.dto.RespuestaMensaje;
 import cl.sonidoVivo.mensajeria.model.Mensajeria;
@@ -31,8 +33,12 @@ public class MensajeriaController {
     }
 
     @Operation(summary = "Enviar un mensaje de contacto (público)")
-    @PostMapping 
-    public ResponseEntity<Mensajeria> guardar(@RequestBody Mensajeria contacto){
+    @PostMapping
+    public ResponseEntity<Mensajeria> guardar(@RequestBody Mensajeria contacto,
+                                            @AuthenticationPrincipal Jwt jwt){
+        if (jwt != null) {
+            contacto.setCorreo(jwt.getClaimAsString("correo"));
+        }
         Mensajeria guardado = service.guardar(contacto);
 
         return ResponseEntity
@@ -64,5 +70,11 @@ public class MensajeriaController {
     public ResponseEntity<Void> eliminar(@PathVariable("id") Long id){
         service.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Listar los mensajes del usuario que inició sesión")
+    @GetMapping("/mios")
+    public List<Mensajeria> misMensajes(@AuthenticationPrincipal Jwt jwt){
+        return service.listarPorCorreo(jwt.getClaimAsString("correo"));
     }
 }

@@ -34,6 +34,12 @@ public class Mensajeria {
     @Column (name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 
+    @Column (name = "respuesta", columnDefinition = "TEXT")
+    private String respuesta;
+
+    @Column (name = "fecha_respuesta")
+    private LocalDateTime fechaRespuesta;
+
     @PrePersist 
     protected void asignarFechaCreacion(){
         this.fechaCreacion = LocalDateTime.now();

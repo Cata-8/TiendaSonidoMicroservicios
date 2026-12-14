@@ -45,7 +45,9 @@ public class SeguridadConfig {
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // Cualquier visitante puede enviar un mensaje de contacto
                 .requestMatchers(HttpMethod.POST, "/api/contactos").permitAll()
-                // Ver, cambiar estado y eliminar mensajes: solo administrador
+                // Un usuario con sesión puede ver sus propios mensajes   <-- NUEVO
+                .requestMatchers(HttpMethod.GET, "/api/contactos/mios").hasAnyRole("CLIENTE", "ADMIN")
+                // Ver, responder y eliminar mensajes: solo administrador
                 .requestMatchers("/api/contactos/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             // Lee "Authorization: Bearer <token>", valida firma y expiración, y toma el rol del claim "rol"

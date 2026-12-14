@@ -1,5 +1,6 @@
 package cl.sonidoVivo.mensajeria.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -20,8 +21,23 @@ public class MensajeriaService {
     public Mensajeria guardar(Mensajeria contacto){
         contacto.setId(null);
         contacto.setEstado("PENDIENTE");
-
+        contacto.setRespuesta(null);          // nuevo
+        contacto.setFechaRespuesta(null);     // nuevo
         return repository.save(contacto);
+    }
+
+    public Mensajeria responder(Long id, String respuesta){
+        Mensajeria mensaje = buscar(id);
+
+        if (mensaje.getRespuesta() != null) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Este mensaje ya fue respondido");
+        }
+
+        mensaje.setRespuesta(respuesta.trim());
+        mensaje.setFechaRespuesta(LocalDateTime.now());
+        mensaje.setEstado("LEIDO");           // el único lugar donde cambia a LEIDO
+        return repository.save(mensaje);
     }
 
     public List<Mensajeria> listar(){
@@ -34,14 +50,13 @@ public class MensajeriaService {
                 HttpStatus.NOT_FOUND, "No existe el mensaje " + id));
     }
 
-    public Mensajeria cambiarEstado(Long id, String estado){
-        Mensajeria mensaje = buscar(id);
-        mensaje.setEstado(estado);
-        return repository.save(mensaje);
-    }
 
     public void eliminar(Long id){
         buscar(id); // 404 si no existe
         repository.deleteById(id);
+    }
+
+    public List<Mensajeria> listarPorCorreo(String correo){
+        return repository.findByCorreoIgnoreCaseOrderByFechaCreacionDesc(correo);
     }
 }
